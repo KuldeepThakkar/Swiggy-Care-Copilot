@@ -22,6 +22,6 @@ python src/run_part_a.py         # Part A: clean, features, docs/data_audit.md, 
 See the tree in the project brief: `data/raw`, `data/processed`, `src/`, `models/`, `prompts/`, `docs/`, `app.py`.
 
 ## Versions used
-Python: TODO (`python --version`)
-NumPy / pandas: TODO (also printed at the top of `docs/data_audit.md`)
+Python: 3.13.7 (`python --version`)
+NumPy / pandas: 2.5.5 /3.1.1 (also printed at the top of `docs/data_audit.md`)
 Actual dataset counts: see `docs/data_audit.md`.
