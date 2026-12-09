@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import read_orders, audit_orders, clean_orders, iqr_fences, to_md  # noqa: E402
 from features import build_features, DISTANCE_EDGES, DISTANCE_LABELS  # noqa: E402
 
+
 RAW = "data/raw/orders.csv"
 PROC = "data/processed"
 os.makedirs(PROC, exist_ok=True)
@@ -57,7 +58,7 @@ Python {platform.python_version()}, NumPy {np.__version__}, pandas {pd.__version
 ## Cleaning choices
 - **Duplicates:** {a['duplicate_rows']} exact duplicate rows removed, first occurrence kept -> {len(clean)} unique orders.
 - **order_date:** parsed with explicit format `%d-%m-%Y` (a day-first text date would be silently misread by a default parser).
-- **restaurant_rating:** missing filled with the **median** ({rating_med}). It is bounded (2.5-5.0) and clipped, so the mean is pulled by the clipping at the bounds; the median is robust and stays a plausible rating.
+- **restaurant_rating:** missing filled with the **median** ({rating_med}). Median chosen because it is robust to the few extreme ratings and matches a typical rating; mean and median are almost equal here, so the choice is low-risk.
 - **customer_age:** missing filled with the **median** ({age_med}). Median is robust and gives a realistic integer-like age; imputing does not create ages outside 18-65.
 - **is_high_value_order:** True when order_value_inr is outside [{lo:.1f}, {hi:.1f}] (1.5 x IQR rule, Q1={q1:.1f}, Q3={q3:.1f}). {n_high} orders flagged ({n_high / len(clean):.1%}). **Flagged, not deleted:** only 8 values are injected errors; the rest are genuine high-spend customers (the 'premium' customer type), so deleting them would remove real behaviour and bias the model towards cheap orders. The flag lets the model and humans use the information.
 
