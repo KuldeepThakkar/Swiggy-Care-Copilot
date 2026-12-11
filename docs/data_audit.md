@@ -57,7 +57,7 @@ Python 3.13.7, NumPy 2.5.5, pandas 3.1.1.
 ## Cleaning choices
 - **Duplicates:** 80 exact duplicate rows removed, first occurrence kept -> 4000 unique orders.
 - **order_date:** parsed with explicit format `%d-%m-%Y` (a day-first text date would be silently misread by a default parser).
-- **restaurant_rating:** missing filled with the **median** (4.1). It is bounded (2.5-5.0) and clipped, so the mean is pulled by the clipping at the bounds; the median is robust and stays a plausible rating.
+- **restaurant_rating:** missing filled with the **median** (4.1). Median chosen because it is robust to the few extreme ratings and matches a typical rating; mean and median are almost equal here, so the choice is low-risk.
 - **customer_age:** missing filled with the **median** (41.0). Median is robust and gives a realistic integer-like age; imputing does not create ages outside 18-65.
 - **is_high_value_order:** True when order_value_inr is outside [-31.0, 705.0] (1.5 x IQR rule, Q1=245.0, Q3=429.0). 410 orders flagged (10.2%). **Flagged, not deleted:** only 8 values are injected errors; the rest are genuine high-spend customers (the 'premium' customer type), so deleting them would remove real behaviour and bias the model towards cheap orders. The flag lets the model and humans use the information.
 
