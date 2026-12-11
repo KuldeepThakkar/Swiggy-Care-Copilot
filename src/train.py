@@ -257,7 +257,7 @@ Features among the ten with no real signal: {', '.join(nosig) if nosig else 'non
             f"I consider the demographic-parity gap {verdict(gap['share_predicted_risky'])} and the recall gap {verdict(gap['recall'])} for a proactive-check use "
             f"(limit used: 0.10), and the precision gap {verdict(gap['precision'])} on the same limit. "
             f"All gaps are indicative only: Tier-2 has {ft.loc[1, 'test_orders']} test orders and {ft.loc[1, 'positives']} positives, so one order changes its recall by about {100 / ft.loc[1, 'positives']:.1f} points. "
-            f"Mitigation if a gap were unacceptable: choose a separate threshold per city tier on training data (or reweight Tier-2 rows during training) and re-check the gaps.")
+            f"Mitigation to try for any gap above the limit: choose a separate threshold per city tier on training data (or reweight Tier-2 rows during training) and re-check the gaps.")
     out.append(f"""## 8. Fairness check (city_tier, champion at RISK_THRESHOLD = {risk_thr})
 {to_md(ft, index=False)}
 
