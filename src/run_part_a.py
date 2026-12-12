@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from src.data import read_orders, audit_orders, clean_orders, iqr_fences, to_md  # noqa: E402
-from src.features import build_features, DISTANCE_EDGES, DISTANCE_LABELS  # noqa: E402
+from data import read_orders, audit_orders, clean_orders, iqr_fences, to_md  # noqa: E402
+from features import build_features, DISTANCE_EDGES, DISTANCE_LABELS  # noqa: E402
 
 RAW = "data/raw/orders.csv"
 PROC = "data/processed"

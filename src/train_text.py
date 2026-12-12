@@ -19,7 +19,7 @@ from sklearn.pipeline import Pipeline
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import text as T  # noqa: E402
-from src.data import read_tickets, to_md  # noqa: E402
+from data import read_tickets, to_md  # noqa: E402
 
 SEED = 42
 EPOCHS, LR, WEIGHT_DECAY, DROPOUT, BATCH = 150, 0.003, 1e-4, 0.3, 64
@@ -194,7 +194,7 @@ Training loss every 10 epochs:
 
 {conf_md(y_te, pred2, classes)}
 
-Overfitting: the loss falls from {losses[0]['train_loss']} to {losses[-1]['train_loss']} over training, and the train macro-F1 ({mf1_mlp_tr:.3f}) versus test macro-F1 ({mf1_mlp:.3f}) differ by {mf1_mlp_tr - mf1_mlp:.3f}, which shows how much the network has memorised training tickets. A small gap means dropout and weight decay are enough; a large one would call for fewer epochs or stronger regularization.
+Overfitting: the training loss falls from {losses[0]['train_loss']} to {losses[-1]['train_loss']}, so the network fits the training tickets almost perfectly. Train macro-F1 {mf1_mlp_tr:.3f} against test macro-F1 {mf1_mlp:.3f} (gap {mf1_mlp_tr - mf1_mlp:.3f}) shows {"mild" if mf1_mlp_tr - mf1_mlp < 0.05 else "clear"} overfitting: {"dropout and weight decay keep it small" if mf1_mlp_tr - mf1_mlp < 0.05 else "fewer epochs or stronger regularization would help"}, but the model has still memorised some training tickets.
 """)
     except ImportError as e:
         out.append(f"## 5. Classifier 2\nSKIPPED: {e}. Install torch and sentence-transformers and re-run.\n")

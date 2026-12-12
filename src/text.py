@@ -16,7 +16,7 @@ from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHOSEN_CLASSIFIER = "mlp"
+CHOSEN_CLASSIFIER = "tfidf"
 TFIDF_PATH = os.path.join(ROOT, "models", "ticket_tfidf_v1.pkl")
 MLP_PATH = os.path.join(ROOT, "models", "ticket_mlp_v1.pt")
 EMBED_MODEL = "all-MiniLM-L6-v2"
