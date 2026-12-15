@@ -16,6 +16,13 @@ import rag  # noqa: E402
 from data import to_md  # noqa: E402
 
 
+# Hand-written explanations for the questions that failed in the reference run (used only if they fail again).
+FAIL_REASONS = {
+    1: "the question says 'food' and 'an hour', which match P04's 'within 1 hour of delivery' wording, while P01 talks about 'promised ETA' and '30 or 60 minutes', so the compensation idea is expressed in different words.",
+    12: "the question describes an unsolved issue in everyday words ('nobody solved', 'who do I talk to'), while P12 uses 'escalated' and 'senior care executive', and the embedding leans towards the general 'care will ...' wording of P03.",
+}
+
+
 def main():
     out = ["# RAG report (Part D)\n"]
     text = rag.read_policies()
@@ -85,6 +92,9 @@ Section matrix {E_sec.shape}, fixed matrix {E_fix.shape} (both 384 columns, asse
             missing = sorted(rag.query_words(q) - set(rag._words(sec_by_id[correct]["text"])))
             gaps.append(f"- Q{n}: keyword baseline missed because the question's words {missing} do not appear in {correct}, which uses different wording for the same idea.")
         if not sm1:
+            if n in FAIL_REASONS:
+                fails.append(f"- Q{n}: semantic retrieval put {sm_ids[0]} ({sm[0]['score']:.3f}) first instead of {correct}; likely reason: {FAIL_REASONS[n]}")
+                continue
             fails.append(f"- Q{n}: semantic retrieval put {sm_ids[0]} ({sm[0]['score']:.3f}) first instead of {correct}; likely reason: both policies talk about the same topic (money, delay, delivery), so their embeddings are close and the question's wording leans towards the wrong one.")
     pct = lambda c: f"{c}/12 ({100 * c / 12:.0f}%)"  # noqa: E731
     summary = pd.DataFrame({"method": ["Section chunks + embeddings", "Fixed 200-char chunks + embeddings", "Keyword baseline (section chunks)"],
