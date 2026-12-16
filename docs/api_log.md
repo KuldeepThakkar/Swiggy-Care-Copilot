@@ -10,7 +10,7 @@ All times below are client-side round trips in milliseconds, measured with `time
 
 ## GET /health
 
-**health** (HTTP 200, 6.2 ms)
+**health** (HTTP 200, 4.5 ms)
 
 Request:
 ```json
@@ -26,7 +26,7 @@ Response:
 
 ## POST /predict-risk
 
-**valid: late order ORD000266** (HTTP 200, 141.5 ms)
+**valid: late order ORD000266** (HTTP 200, 60.2 ms)
 
 Request:
 ```json
@@ -65,7 +65,7 @@ Response:
 }
 ```
 
-**valid: on-time order ORD000002** (HTTP 200, 37.7 ms)
+**valid: on-time order ORD000002** (HTTP 200, 32.7 ms)
 
 Request:
 ```json
@@ -104,7 +104,7 @@ Response:
 }
 ```
 
-**INVALID: unknown payment_mode and order_hour 99** (HTTP 422, 7.6 ms)
+**INVALID: unknown payment_mode and order_hour 99** (HTTP 422, 6.0 ms)
 
 Request:
 ```json
@@ -166,7 +166,7 @@ Response:
 
 ## POST /triage
 
-**valid: late delivery** (HTTP 200, 11.1 ms)
+**valid: late delivery** (HTTP 200, 39.8 ms)
 
 Request:
 ```json
@@ -178,11 +178,11 @@ Response:
 ```json
 {
   "category": "late_delivery",
-  "confidence": 0.8537
+  "confidence": 0.9997
 }
 ```
 
-**valid: payment problem** (HTTP 200, 7.5 ms)
+**valid: payment problem** (HTTP 200, 36.5 ms)
 
 Request:
 ```json
@@ -194,11 +194,11 @@ Response:
 ```json
 {
   "category": "payment_failure",
-  "confidence": 0.9651
+  "confidence": 0.9996
 }
 ```
 
-**INVALID: blank text** (HTTP 422, 5.9 ms)
+**INVALID: blank text** (HTTP 422, 5.2 ms)
 
 Request:
 ```json
@@ -228,7 +228,7 @@ Response:
 
 ## POST /ask
 
-**valid: order complaint (new session)** (HTTP 200, 68.9 ms)
+**valid: order complaint (new session)** (HTTP 200, 77.9 ms)
 
 Request:
 ```json
@@ -299,7 +299,7 @@ Response:
 }
 ```
 
-**valid: follow-up in the same session (remembered order)** (HTTP 200, 70.5 ms)
+**valid: follow-up in the same session (remembered order)** (HTTP 200, 110.4 ms)
 
 Request:
 ```json
@@ -316,7 +316,8 @@ Response:
   "route": "R5 remembered order id",
   "tools_called": [
     "get_order_details",
-    "check_delay_compensation"
+    "check_delay_compensation",
+    "predict_refund_risk"
   ],
   "trace": [
     {
@@ -350,12 +351,26 @@ Response:
       }
     },
     {
+      "thought": "The customer asks about refunds, so check the refund risk too.",
+      "action": "predict_refund_risk",
+      "action_input": {
+        "order_id": "ORD000266"
+      },
+      "observation": {
+        "order_id": "ORD000266",
+        "risk_probability": 0.7895,
+        "threshold": 0.2,
+        "high_risk": true
+      }
+    },
+    {
       "thought": "Observe: pass the tool results to the mock LLM through build_prompt and return its answer.",
       "action": "final_answer",
       "action_input": {
         "context_sources": [
           "P01",
-          "ORDER"
+          "ORDER",
+          "RISK"
         ]
       },
       "observation": "Order ORD000266 was delayed by 104 minutes (promised 30, actual 134). Compensation under policy P01: INR 100. [P01]"
@@ -408,10 +423,10 @@ Response:
 ## Batch versus real-time prediction
 | mode | total | per order |
 |---|---|---|
-| predict_one (100 calls) | 3250 ms | 32.50 ms |
-| predict_batch (4000 orders, one call) | 127 ms | 0.032 ms |
+| predict_one (100 calls) | 3273 ms | 32.73 ms |
+| predict_batch (4000 orders, one call) | 195 ms | 0.049 ms |
 
-Average of 100 `predict_one` calls: **32.50 ms**. One `predict_batch` call over all 4000 orders: **0.13 s**, about 1027x cheaper per order. Agreement check on 20 orders: largest |predict_one - predict_batch| = 0.00e+00 (limit 1e-9); the CSV output was written to `data/processed/batch_predictions.csv`.
+Average of 100 `predict_one` calls: **32.73 ms**. One `predict_batch` call over all 4000 orders: **0.20 s**, about 670x cheaper per order. Agreement check on 20 orders: largest |predict_one - predict_batch| = 0.00e+00 (limit 1e-9); the CSV output was written to `data/processed/batch_predictions.csv`.
 
 Use cases:
 - **Batch** suits the nightly list of orders to check proactively (for example every order delivered yesterday): nothing is waiting on the answer, and one pass is far cheaper per order.

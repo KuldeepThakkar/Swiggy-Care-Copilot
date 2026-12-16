@@ -8,7 +8,7 @@ import rag  # noqa: E402
 
 NO_ANSWER = "No policy found for this question."
 INSUFFICIENT = "CONTEXT_INSUFFICIENT: no policy in the handbook matched this question."
-MIN_SCORE = 0.3          # rewritten by `python src/run_part_d.py` from the evidence in docs/rag_report.md
+MIN_SCORE = 0.207          # rewritten by `python src/run_part_d.py` from the evidence in docs/rag_report.md
 MAX_ANSWER_WORDS = 60
 
 PROMPT_HEAD = """### Goal
