@@ -12,6 +12,12 @@ import text as T
 
 
 def _fake_embed(texts):
+
+
+
+
+
+    
     out = np.zeros((len(texts), 384), dtype=np.float32)
     for i, t in enumerate(texts):
         for w in re.findall(r"[a-z]+", t.lower()):

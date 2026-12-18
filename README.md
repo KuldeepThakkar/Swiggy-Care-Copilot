@@ -40,9 +40,10 @@ docs/            data_audit.md eda_findings.md modelling_report.md text_report.m
 ```
 
 ## Versions used
-- Python 3.13 (check with `python --version` and correct this line if different)
+- Python 3.13.7 
 - NumPy 2.5.5, pandas 3.1.1, scikit-learn 1.8.0, torch 2.9.1, sentence-transformers 6.3.0, nltk 3.10.4, simplemma 2.0.0
 - XGBoost, joblib, FastAPI, uvicorn, pydantic, httpx and pytest: exact pins in `requirements.txt`
+- Raw files are exactly what `src/generate_data.py` writes on the machine that ran it (on Windows the line endings are CRLF; the content is identical on other systems)
 - Generated data: orders.csv 4,080 x 21 (80 exact duplicates, 4,000 unique orders), tickets.csv 900 x 4, policies.md 12 sections. Details in `docs/data_audit.md`.
 
 ## Results summary
